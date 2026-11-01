@@ -12,11 +12,13 @@
     "localMongo": "\"C:\\Users\\tolix\\mongoDB\\mongodb-win32-x86_64-windows-9.0.2\\bin\\mongod.exe\" --dbpath D:/projects/dbBackDrivers"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "express": "^5.2.1",
     "express-validator": "^7.3.2",
     "mongodb": "^7.7.0"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.5.1",

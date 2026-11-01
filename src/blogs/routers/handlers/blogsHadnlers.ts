@@ -1,14 +1,11 @@
 import { Response, Request } from 'express';
-import { Blog, BlogQuery, BlogView } from '../../types/blog';
+import { Blog, BlogView } from '../../types/blog';
 import { HTTP_STATUS } from '../../../core/constants';
 import { BlogInput } from '../../types/blog.input.dto';
-import { mapToBlogsViewModel } from '../../mappers/mapToBlogsViewModel';
 import { blogsService } from '../../application/blogs.service';
 import { BlogsOutData } from '../../types/blogs.output';
-import { matchedData } from 'express-validator';
-import { Post, PostView } from '../../../post/types/post';
+import { PostView } from '../../../post/types/post';
 import { PostInput, PostQuery } from '../../../post/types/post.input.dto';
-import { postsService } from '../../../post/aplication/posts.service';
 import { PostOutData } from '../../../post/types/post.output';
 import { getQueryWithDefault } from '../../../core/utils/getQueryWithDefault';
 import { postsQueryRepositories } from '../../../post/repositories/posts.query.repositories';
