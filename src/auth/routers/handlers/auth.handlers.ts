@@ -14,7 +14,7 @@ export async function login(
       return res.sendStatus(HTTP_STATUS.NO_CONTENT);
     }
 
-    res.status(HTTP_STATUS.UNAUTHORIZED).json(
+    return res.status(HTTP_STATUS.UNAUTHORIZED).json(
       getErrorResponse([
         {
           message: 'If the password or login is wrong',
