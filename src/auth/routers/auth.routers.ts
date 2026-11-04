@@ -7,7 +7,7 @@ import { login } from './handlers/auth.handlers';
 export const authRouter = Router();
 
 authRouter.post(
-  AUTH_ROUTES.ROOT,
+  AUTH_ROUTES.LOGIN,
   loginValidation,
   inputValidationResultMiddleware,
   login,

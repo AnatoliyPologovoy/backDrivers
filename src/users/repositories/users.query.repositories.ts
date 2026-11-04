@@ -12,11 +12,22 @@ export const usersQueryRepositories = {
     const skip = (pageNumber - 1) * pageSize;
     const filter: Record<string, object> = {};
 
-    if (searchEmailTerm) {
-      filter.email = { $regex: searchEmailTerm, $options: 'i' };
-    }
+    // Поиск по login и email — через ИЛИ: пользователь попадает в выборку,
+    // если совпал хотя бы один из терминов.
+    const searchConditions: Record<string, object>[] = [];
+
     if (searchLoginTerm) {
-      filter.login = { $regex: searchLoginTerm, $options: 'i' };
+      searchConditions.push({
+        login: { $regex: searchLoginTerm, $options: 'i' },
+      });
+    }
+    if (searchEmailTerm) {
+      searchConditions.push({
+        email: { $regex: searchEmailTerm, $options: 'i' },
+      });
+    }
+    if (searchConditions.length > 0) {
+      filter.$or = searchConditions;
     }
 
     const items = await userCollection

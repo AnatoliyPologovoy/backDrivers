@@ -148,6 +148,53 @@ describe('Users API: GET /users (search, sorting, pagination)', () => {
     expect(getLogins(caseInsensitive)).toEqual(['gamma']);
   });
 
+  it('should search by login OR email when both terms are provided', async () => {
+    await createUser({
+      login: 'Dimych',
+      password: 'qwerty123',
+      email: 'dimych@gmail.com',
+    });
+    await createUser({
+      login: 'Natalia',
+      password: 'qwerty123',
+      email: 'kuzyuberdina@gmail.com',
+    });
+    // не должен попасть: ни логин не содержит 'd', ни email не содержит 'k'
+    await createUser({
+      login: 'oleg',
+      password: 'qwerty123',
+      email: 'oleg@example.org',
+    });
+
+    const users = await getUsers({
+      searchLoginTerm: 'D',
+      searchEmailTerm: 'K',
+      sortBy: 'login',
+      sortDirection: 'asc',
+    });
+
+    // Dimych — по логину, Natalia — по email: условия объединяются через ИЛИ,
+    // а не сужают выборку через И.
+    expect(users.totalCount).toBe(2);
+    expect(getLogins(users)).toEqual(['Dimych', 'Natalia']);
+  });
+
+  it('should not duplicate users matched by both login and email', async () => {
+    await createUser({
+      login: 'alex',
+      password: 'qwerty123',
+      email: 'alex@example.com',
+    });
+
+    const users = await getUsers({
+      searchLoginTerm: 'alex',
+      searchEmailTerm: 'alex',
+    });
+
+    expect(users.totalCount).toBe(1);
+    expect(getLogins(users)).toEqual(['alex']);
+  });
+
   it('should return empty items when search term matches nothing', async () => {
     await createSeedUsers();
 
