@@ -13,7 +13,7 @@ export const getUsers = async (
 ) => {
   try {
     const query = getQueryWithDefault<PaginationSorting>(req);
-    const users = usersQueryRepositories.getAllUsers(query);
+    const users = await usersQueryRepositories.getAllUsers(query);
     return res.status(HTTP_STATUS.OK).send(users);
   } catch (e) {
     console.log('Error getUsers ' + e);

@@ -25,7 +25,7 @@ export const usersQueryRepositories = {
       .skip(skip)
       .limit(pageSize)
       .toArray();
-    const totalCount = await userCollection.countDocuments();
+    const totalCount = await userCollection.countDocuments(filter);
 
     const repoData = { items, totalCount };
 
