@@ -1,4 +1,6 @@
 import dotenv from 'dotenv';
+import type { SignOptions } from 'jsonwebtoken';
+
 dotenv.config();
 
 const env = process.env;
@@ -12,4 +14,6 @@ export const SETTINGS = {
   MONGO_URI: isDev ? env.MONGODB_LOCAL_URI : env.MONGODB_URI,
   MONGO_ATLAS_URI: env.MONGODB_URI, //локально работает без vpn
   DB_NAME: 'backDrivers',
+  AC_KEY: env.AC_KEY || 'qwerty',
+  AC_TIME: (env.AC_TIME || '1d') as SignOptions['expiresIn'],
 };

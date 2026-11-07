@@ -9,23 +9,12 @@ export async function login(
   res: Response,
 ) {
   try {
-    const isOk = await authService.login(req.body);
-    if (isOk) {
-      return res.sendStatus(HTTP_STATUS.NO_CONTENT);
+    const result = await authService.login(req.body);
+    if (result.data) {
+      return res.status(result.status).send(result.data);
     }
 
-    return res.status(HTTP_STATUS.UNAUTHORIZED).json(
-      getErrorResponse([
-        {
-          message: 'If the password or login is wrong',
-          field: 'loginOrEmail',
-        },
-        {
-          message: 'If the password or login is wrong',
-          field: 'password',
-        },
-      ]),
-    );
+    return res.status(result.status).json(getErrorResponse(result.extensions));
   } catch (e) {
     console.log('Error login ' + e);
     return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
