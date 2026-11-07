@@ -10,7 +10,7 @@ export const authService = {
     if (!user) {
       return false;
     }
-    const isValidPass = hashing.check(password, user.password);
+    const isValidPass = await hashing.check(password, user.password);
     if (!isValidPass) {
       return false;
     }
