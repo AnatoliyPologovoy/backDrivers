@@ -3,6 +3,7 @@ import { Login } from '../../types/types';
 import { authService } from '../../application/auth.service';
 import { HTTP_STATUS } from '../../../core/constants';
 import { getErrorResponse } from '../../../core/utils';
+import { usersQueryRepositories } from '../../../users/repositories/users.query.repositories';
 
 export async function login(
   req: Request<{}, void, Login, Record<string, any>>,
@@ -17,6 +18,27 @@ export async function login(
     return res.status(result.status).json(getErrorResponse(result.extensions));
   } catch (e) {
     console.log('Error login ' + e);
+    return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
+  }
+}
+
+export async function me(
+  req: Request<{}, void, Login, Record<string, any>>,
+  res: Response,
+) {
+  try {
+    const userId = req?.user?.id;
+    if (!userId) {
+      return res.sendStatus(HTTP_STATUS.UNAUTHORIZED);
+    }
+    const user = await usersQueryRepositories.getUserById(userId);
+    if (!user) {
+      return res.sendStatus(HTTP_STATUS.BAD_REQUEST);
+    }
+
+    return res.status(HTTP_STATUS.OK).send(user);
+  } catch (e) {
+    console.log('Error me ' + e);
     return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
   }
 }
