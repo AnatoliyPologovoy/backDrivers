@@ -6,6 +6,7 @@ import { blogsRouters } from './blogs/routers/blogs.routers';
 import { postsRouter } from './post/routers/posts.routers';
 import { userRouter } from './users/routers/user.routers';
 import { authRouter } from './auth/routers/auth.routers';
+import { commentsRouter } from './comments/routers/comments.routers';
 
 export const setupApp = (app: Express) => {
   app.use(express.json()); // middleware для парсинга JSON в теле запроса
@@ -21,6 +22,7 @@ export const setupApp = (app: Express) => {
   app.use('/posts', postsRouter);
   app.use('/users', userRouter);
   app.use('/auth', authRouter);
+  app.use('/comments', commentsRouter);
 
   return app;
 };
