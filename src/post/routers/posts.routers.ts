@@ -3,6 +3,7 @@ import { POSTS_ROUTES } from './constants';
 import {
   createPost,
   deleteById,
+  getAllComments,
   getAllPosts,
   getPostById,
   updateById,
@@ -15,6 +16,7 @@ import { inputValidationResultMiddleware } from '../../core/middlewares/validati
 import { superAdminGuardMiddleware } from '../../auth/middlewares/super-admin.guard.middleware';
 import { paginationAndSortingValidation } from '../../core/middlewares/validation/query-pagination-sorting.validation';
 import { SORT_POST_FIELDS } from '../constants';
+import { SORT_COMMENT_FIELDS } from '../../comments/constants';
 
 export const postsRouter = Router();
 
@@ -60,4 +62,13 @@ postsRouter.delete(
   idValidation,
   inputValidationResultMiddleware,
   deleteById,
+);
+
+//Comments
+postsRouter.get(
+  POSTS_ROUTES.POST_ID_COMMENTS,
+  idValidation,
+  paginationAndSortingValidation(SORT_COMMENT_FIELDS),
+  inputValidationResultMiddleware,
+  getAllComments,
 );

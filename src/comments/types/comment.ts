@@ -5,6 +5,7 @@ export type Comment = {
     userLogin: string;
   };
   createdAt: Date;
+  postId: string;
 };
 
-export type CommentView = Comment & { id: string };
+export type CommentView = Omit<Comment, 'postId'> & { id: string };

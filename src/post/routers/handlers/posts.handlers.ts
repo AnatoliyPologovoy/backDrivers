@@ -7,6 +7,7 @@ import { PostOutData } from '../../types/post.output';
 import { PaginationSorting } from '../../../core/types/pagination-sorting.types';
 import { getQueryWithDefault } from '../../../core/utils/getQueryWithDefault';
 import { postsQueryRepositories } from '../../repositories/posts.query.repositories';
+import { commentsQueryRepositories } from '../../../comments/repositories/comments.query.repositories';
 
 export const getAllPosts = async (
   req: Request<{}, PostOutData, {}, Record<string, any>>,
@@ -87,6 +88,25 @@ export const deleteById = async (
     }
   } catch (e) {
     console.log('Error deleteById ' + e);
+    return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
+  }
+};
+
+export const getAllComments = async (
+  req: Request<{ id: string }, {}, Record<string, any>>,
+  res: Response,
+) => {
+  try {
+    const query = getQueryWithDefault<PaginationSorting>(req);
+    const result = await postsService.getAllComments(req.params.id, query);
+    if (!result.data) {
+      res.sendStatus(result.status);
+    }
+    const comments = await commentsQueryRepositories.getAllComments(query, {
+      postId: req.params.id,
+    });
+  } catch (e) {
+    console.log('Error getAllComments ' + e);
     return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
   }
 };
