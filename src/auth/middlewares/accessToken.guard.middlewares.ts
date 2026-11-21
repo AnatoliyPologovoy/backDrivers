@@ -9,7 +9,7 @@ export const accessTokenGuard = async (
 ) => {
   if (!req.headers.authorization) return res.sendStatus(401);
 
-  const [authType, token] = req.headers.authorization.split(' ')[1];
+  const [authType, token] = req.headers.authorization.split(' ');
 
   if (authType !== 'Bearer') return res.sendStatus(401);
 

@@ -1,4 +1,3 @@
-// TODO: реализовать доступ к коллекции comments
 import { ObjectId } from 'mongodb';
 import { CommentInput } from '../types/comment.input.dto';
 import { commentsCollection } from '../../db/collections';
@@ -26,5 +25,10 @@ export const commentsRepositories = {
       _id: new ObjectId(id),
     });
     return result.deletedCount > 0;
+  },
+
+  async createComment(newComment: Comment) {
+    const result = await commentsCollection.insertOne(newComment);
+    return result.insertedId;
   },
 };

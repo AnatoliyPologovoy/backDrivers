@@ -2,8 +2,6 @@ import { postsRepositories } from '../repositories/posts.repositories';
 import { PostInput, PostQuery } from '../types/post.input.dto';
 import { blogsRepositories } from '../../blogs/repositories/blogs.repositories';
 import { Post } from '../types/post';
-import { PaginationSorting } from '../../core/types/pagination-sorting.types';
-import { getAllComments } from '../routers/handlers/posts.handlers';
 import { ResultObject } from '../../core/ResultObject/ResultObject';
 import { HTTP_STATUS } from '../../core/constants';
 
@@ -33,7 +31,7 @@ export const postsService = {
     return isDeleted;
   },
 
-  async getAllComments(postId: string, query: PaginationSorting) {
+  async checkPostId(postId: string) {
     const post = await postsRepositories.getPost(postId);
     if (!post) {
       return new ResultObject(HTTP_STATUS.NOT_FOUND, null, []);

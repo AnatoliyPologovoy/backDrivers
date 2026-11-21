@@ -5,16 +5,6 @@ import { commentsQueryRepositories } from '../../repositories/comments.query.rep
 import { HTTP_STATUS } from '../../../core/constants';
 import { commentsService } from '../../application/comments.service';
 
-// export const getAllComments = async (
-//   req: Request<{}, CommentView[], {}, Record<string, any>>,
-//   res: Response,
-// ) => {};
-//
-// export const createComment = async (
-//   req: Request<{ postId: string }, CommentView, CommentInput>,
-//   res: Response,
-// ) => {};
-
 export const getCommentById = async (
   req: Request<{ id: string }, CommentView, void>,
   res: Response,
@@ -24,7 +14,7 @@ export const getCommentById = async (
       req.params.id,
     );
     if (comment) {
-      return res.sendStatus(HTTP_STATUS.OK).send(comment);
+      return res.status(HTTP_STATUS.OK).send(comment);
     }
     res.sendStatus(HTTP_STATUS.NOT_FOUND);
   } catch (e) {

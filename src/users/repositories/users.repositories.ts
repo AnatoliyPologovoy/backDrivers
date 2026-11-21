@@ -19,6 +19,14 @@ export const usersRepositories = {
     return user;
   },
 
+  async getUserById(userId: string) {
+    const user = await userCollection.findOne({
+      _id: new ObjectId(userId),
+    });
+
+    return user;
+  },
+
   async createUser(user: UserRepo) {
     const result = await userCollection.insertOne(user);
     return result.insertedId;

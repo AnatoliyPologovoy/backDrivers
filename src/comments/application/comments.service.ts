@@ -2,6 +2,7 @@ import { CommentInput } from '../types/comment.input.dto';
 import { commentsRepositories } from '../repositories/comments.repositories';
 import { ResultObject } from '../../core/ResultObject/ResultObject';
 import { HTTP_STATUS } from '../../core/constants';
+import { usersRepositories } from '../../users/repositories/users.repositories';
 
 export const commentsService = {
   updateComment: async (
@@ -36,5 +37,35 @@ export const commentsService = {
       return new ResultObject(HTTP_STATUS.NO_CONTENT, null, []);
     }
     return new ResultObject(HTTP_STATUS.NOT_FOUND, null, []);
+  },
+
+  createComment: async (
+    userId: string | undefined,
+    postId: string,
+    content: string,
+  ) => {
+    if (!userId) {
+      return new ResultObject(HTTP_STATUS.NOT_FOUND, null, []);
+    }
+    const user = await usersRepositories.getUserById(userId);
+    if (!user) {
+      return new ResultObject(HTTP_STATUS.NOT_FOUND, null, []);
+    }
+    const newComment = {
+      content,
+      createdAt: new Date(),
+      commentatorInfo: {
+        userId,
+        userLogin: user.login,
+      },
+      postId,
+    };
+    const commentId = await commentsRepositories.createComment(newComment);
+
+    return new ResultObject(
+      HTTP_STATUS.NO_CONTENT,
+      { commentId: commentId.toString() },
+      [],
+    );
   },
 };

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { POSTS_ROUTES } from './constants';
 import {
+  createComment,
   createPost,
   deleteById,
   getAllComments,
@@ -17,6 +18,8 @@ import { superAdminGuardMiddleware } from '../../auth/middlewares/super-admin.gu
 import { paginationAndSortingValidation } from '../../core/middlewares/validation/query-pagination-sorting.validation';
 import { SORT_POST_FIELDS } from '../constants';
 import { SORT_COMMENT_FIELDS } from '../../comments/constants';
+import { accessTokenGuard } from '../../auth/middlewares/accessToken.guard.middlewares';
+import { commentInputValidation } from '../../comments/validation/comment.validation';
 
 export const postsRouter = Router();
 
@@ -71,4 +74,14 @@ postsRouter.get(
   paginationAndSortingValidation(SORT_COMMENT_FIELDS),
   inputValidationResultMiddleware,
   getAllComments,
+);
+
+//Create comment
+postsRouter.post(
+  POSTS_ROUTES.POST_ID_COMMENTS,
+  accessTokenGuard,
+  idValidation,
+  commentInputValidation,
+  inputValidationResultMiddleware,
+  createComment,
 );

@@ -43,7 +43,6 @@ commentsRouter.delete(
   COMMENTS_ROUTES.ID,
   accessTokenGuard,
   idValidation,
-  commentInputValidation,
   inputValidationResultMiddleware,
   deleteById,
 );
