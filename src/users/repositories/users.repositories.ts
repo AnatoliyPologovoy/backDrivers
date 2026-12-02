@@ -19,6 +19,23 @@ export const usersRepositories = {
     return user;
   },
 
+  async getUserByConfirmationCode(confirmationCode: string) {
+    const user = await userCollection.findOne({
+      emailConfirmation: { confirmationCode },
+    });
+
+    return user;
+  },
+
+  async confirmUser(id: string) {
+    const result = await userCollection.updateOne(
+      { _id: new ObjectId(id) },
+      { $set: { 'emailConfirmation.isConfirmed': true } },
+    );
+
+    return result.modifiedCount > 0;
+  },
+
   async getUserById(userId: string) {
     const user = await userCollection.findOne({
       _id: new ObjectId(userId),

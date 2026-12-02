@@ -3,4 +3,5 @@ export const AUTH_ROUTES = {
   LOGIN: '/login',
   ME: '/me',
   REGISTRATION: '/registration',
+  REGISTRATION_CONFIRMATION: '/registration-confirmation',
 };

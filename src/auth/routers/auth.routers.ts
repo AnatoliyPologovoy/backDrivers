@@ -2,9 +2,17 @@ import { Router } from 'express';
 import { AUTH_ROUTES } from './constants';
 import { loginValidation } from '../validation/login.validation';
 import { inputValidationResultMiddleware } from '../../core/middlewares/validation/input-validation-result.middleware';
-import { login, me, registration } from './handlers/auth.handlers';
+import {
+  confirmRegistration,
+  login,
+  me,
+  registration,
+} from './handlers/auth.handlers';
 import { accessTokenGuard } from '../middlewares/accessToken.guard.middlewares';
-import { createUserBodyValidation } from '../../users/validation/user.validation';
+import {
+  confirmCodeUserBodyValidation,
+  createUserBodyValidation,
+} from '../../users/validation/user.validation';
 
 export const authRouter = Router();
 
@@ -20,6 +28,13 @@ authRouter.post(
   createUserBodyValidation,
   inputValidationResultMiddleware,
   registration,
+);
+
+authRouter.post(
+  AUTH_ROUTES.REGISTRATION_CONFIRMATION,
+  confirmCodeUserBodyValidation,
+  inputValidationResultMiddleware,
+  confirmRegistration,
 );
 
 authRouter.get(

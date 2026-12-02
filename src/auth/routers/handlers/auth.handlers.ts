@@ -31,22 +31,37 @@ export async function registration(
   res: Response,
 ) {
   try {
-    const createdResult = await userService.create(req.body, true);
-    if (!createdResult.data) {
-      return res
-        .status(createdResult.status)
-        .json(getErrorResponse(createdResult.extensions));
-    }
-    const {
-      email,
-      emailConfirmation: { confirmationCode },
-    } = createdResult.data;
+    const regResult = await authService.registration(req.body);
 
-    await sendConfirmationCodeToEmail(email, confirmationCode);
+    if (!regResult.data) {
+      return res
+        .status(regResult.status)
+        .json(getErrorResponse(regResult.extensions));
+    }
 
     return res.sendStatus(HTTP_STATUS.NO_CONTENT);
   } catch (e) {
     console.log('Error registration ' + e);
+    return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
+  }
+}
+
+export async function confirmRegistration(
+  req: Request<{}, void, { code: string }, Record<string, any>>,
+  res: Response,
+) {
+  try {
+    const result = await authService.confirmRegistration(req.body.code);
+
+    if (!result.data) {
+      return res
+        .status(result.status)
+        .json(getErrorResponse(result.extensions));
+    }
+
+    return res.sendStatus(result.status);
+  } catch (e) {
+    console.log('Error confirmRegistration ' + e);
     return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
   }
 }

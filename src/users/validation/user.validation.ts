@@ -31,3 +31,13 @@ export const createUserBodyValidation = checkSchema(
   },
   ['body'],
 );
+
+export const confirmCodeUserBodyValidation = checkSchema(
+  {
+    code: {
+      trim: true,
+      exists: true,
+    },
+  },
+  ['body'],
+);
