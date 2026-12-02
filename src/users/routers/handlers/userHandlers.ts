@@ -21,26 +21,22 @@ export const getUsers = async (
   }
 };
 
-export const createUser = async (
+export const createUserByAdmins = async (
   req: Request<{}, UserOutput, User, Record<string, any>>,
   res: Response,
 ) => {
   try {
-    const createdId = await userService.create(req.body);
-    if (!createdId) {
-      return res.status(HTTP_STATUS.BAD_REQUEST).json(
-        getErrorResponse([
-          {
-            message: 'User with this email or login is exist',
-            field: 'email',
-          },
-        ]),
-      );
+    const createdResult = await userService.create(req.body, false);
+    const userId = createdResult.data?.createdId;
+    if (!userId) {
+      return res
+        .status(createdResult.status)
+        .json(getErrorResponse(createdResult.extensions));
     }
-    const user = await usersQueryRepositories.getUserById(createdId);
+    const user = await usersQueryRepositories.getUserById(userId);
 
     if (!user) {
-      throw new Error('createdBlogId not found');
+      throw new Error('createUserByAdmins userId not found');
     }
 
     return res.status(HTTP_STATUS.CREATED).send(user);

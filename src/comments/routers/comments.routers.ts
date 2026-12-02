@@ -14,12 +14,6 @@ import { accessTokenGuard } from '../../auth/middlewares/accessToken.guard.middl
 
 export const commentsRouter = Router();
 
-//Get all
-// commentsRouter.get(COMMENTS_ROUTES.ROOT, getAllComments);
-
-//createComment
-// commentsRouter.post(COMMENTS_ROUTES.ROOT, createComment);
-
 //getCommentById
 commentsRouter.get(
   COMMENTS_ROUTES.ID,

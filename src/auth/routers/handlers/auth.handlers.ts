@@ -4,6 +4,10 @@ import { authService } from '../../application/auth.service';
 import { HTTP_STATUS } from '../../../core/constants';
 import { getErrorResponse } from '../../../core/utils';
 import { usersQueryRepositories } from '../../../users/repositories/users.query.repositories';
+import { User } from '../../../users/types/user.type';
+import { userService } from '../../../users/application/user.service';
+import { nodemailerService } from '../../../core/application/nodemailerService';
+import { sendConfirmationCodeToEmail } from '../../utils/sendConfirmationCodeToEmail';
 
 export async function login(
   req: Request<{}, void, Login, Record<string, any>>,
@@ -18,6 +22,31 @@ export async function login(
     return res.status(result.status).json(getErrorResponse(result.extensions));
   } catch (e) {
     console.log('Error login ' + e);
+    return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
+  }
+}
+
+export async function registration(
+  req: Request<{}, void, User, Record<string, any>>,
+  res: Response,
+) {
+  try {
+    const createdResult = await userService.create(req.body, true);
+    if (!createdResult.data) {
+      return res
+        .status(createdResult.status)
+        .json(getErrorResponse(createdResult.extensions));
+    }
+    const {
+      email,
+      emailConfirmation: { confirmationCode },
+    } = createdResult.data;
+
+    await sendConfirmationCodeToEmail(email, confirmationCode);
+
+    return res.sendStatus(HTTP_STATUS.NO_CONTENT);
+  } catch (e) {
+    console.log('Error registration ' + e);
     return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
   }
 }

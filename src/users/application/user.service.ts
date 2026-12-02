@@ -1,25 +1,58 @@
 import { usersRepositories } from '../../users/repositories/users.repositories';
 import { hashing } from '../../auth/utils/hashing.utils';
 import { User, UserRepo, UsersQuery } from '../types/user.type';
+import { ResultObject } from '../../core/ResultObject/ResultObject';
+import { HTTP_STATUS } from '../../core/constants';
+import { randomUUID } from 'node:crypto';
+import { add } from 'date-fns';
 
 export const userService = {
-  async create(reqBody: User) {
-    const { login, email, password } = reqBody;
+  async prepareCreateUser(userInput: User, isNeedConfirmed: boolean = true) {
+    const { login, email, password } = userInput;
 
     const user = await usersRepositories.getUserByLoginOrByEmail(login, email);
     if (user) {
-      return null;
+      return new ResultObject(HTTP_STATUS.BAD_REQUEST, null, [
+        {
+          message: 'User with this email or login is exist',
+          field: 'email',
+        },
+      ]);
     }
+
     const hashedPass = await hashing.getHash(password);
     const newUser: UserRepo = {
       login,
       email,
       password: hashedPass,
       createdAt: new Date(),
+      emailConfirmation: {
+        // доп поля необходимые для подтверждения
+        confirmationCode: randomUUID(),
+        expirationDate: add(new Date(), {
+          hours: 1,
+          minutes: 30,
+        }),
+        isConfirmed: !isNeedConfirmed,
+      },
     };
-    const createdId = await usersRepositories.createUser(newUser);
+    return new ResultObject(HTTP_STATUS.CREATED, newUser, []);
+  },
 
-    return createdId.toString();
+  async create(userInput: User, isNeedConfirmed: boolean = true) {
+    const newUserResult = await this.prepareCreateUser(
+      userInput,
+      isNeedConfirmed,
+    );
+    if (newUserResult.data) {
+      const createdId = await usersRepositories.createUser(newUserResult.data);
+      return new ResultObject(
+        HTTP_STATUS.CREATED,
+        { createdId: createdId.toString(), ...newUserResult.data },
+        [],
+      );
+    }
+    return newUserResult;
   },
 
   async deleteUser(id: string) {

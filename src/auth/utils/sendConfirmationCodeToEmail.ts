@@ -1,0 +1,24 @@
+import { nodemailerService } from '../../core/application/nodemailerService';
+
+export const sendConfirmationCodeToEmail = async (
+  email: string,
+  confirmationCode: string,
+) => {
+  try {
+    const emailContent =
+      '<h1>Thank for your registration</h1>\n' +
+      ' <p>To finish registration please follow the link below:\n' +
+      "     <a href='https://somesite.com/confirm-email?code='" +
+      confirmationCode +
+      '>complete registration</a>\n' +
+      ' </p>';
+
+    await nodemailerService.sendEmail(
+      email,
+      'Confirm registration',
+      emailContent,
+    );
+  } catch (e: unknown) {
+    console.error('Send email error', e); //залогировать ошибку при отправке сообщения
+  }
+};

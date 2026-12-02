@@ -1,7 +1,11 @@
 import { Router } from 'express';
 import { superAdminGuardMiddleware } from '../../auth/middlewares/super-admin.guard.middleware';
 import { USER_ROUTES } from './constants';
-import { createUser, deleteUser, getUsers } from './handlers/userHandlers';
+import {
+  createUserByAdmins,
+  deleteUser,
+  getUsers,
+} from './handlers/userHandlers';
 import {
   createUserBodyValidation,
   idValidation,
@@ -25,7 +29,7 @@ userRouter.post(
   superAdminGuardMiddleware,
   createUserBodyValidation,
   inputValidationResultMiddleware,
-  createUser,
+  createUserByAdmins,
 );
 
 userRouter.delete(

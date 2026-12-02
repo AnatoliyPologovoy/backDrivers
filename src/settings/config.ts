@@ -16,4 +16,6 @@ export const SETTINGS = {
   DB_NAME: 'backDrivers',
   AC_KEY: env.AC_KEY || 'qwerty',
   AC_TIME: (env.AC_TIME || '1d') as SignOptions['expiresIn'],
+  GMAIL_USER: env.GMAIL_USER,
+  GMAIL_PASSWORD: env.GMAIL_PASSWORD,
 };

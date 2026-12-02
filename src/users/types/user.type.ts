@@ -1,5 +1,7 @@
 import { PaginationSorting } from '../../core/types/pagination-sorting.types';
 import { WithId } from 'mongodb';
+import { randomUUID } from 'node:crypto';
+import { add } from 'date-fns';
 
 export type User = {
   login: string;
@@ -7,7 +9,15 @@ export type User = {
   email: string;
 };
 
-export type UserRepo = User & { createdAt: Date };
+export type UserRepo = User & {
+  createdAt: Date;
+  emailConfirmation: {
+    // доп поля необходимые для подтверждения
+    confirmationCode: string;
+    expirationDate: Date;
+    isConfirmed: boolean;
+  };
+};
 
 export type UserOutput = {
   id: string;
