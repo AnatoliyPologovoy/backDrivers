@@ -7,11 +7,13 @@ import {
   login,
   me,
   registration,
+  resendingConfirmCode,
 } from './handlers/auth.handlers';
 import { accessTokenGuard } from '../middlewares/accessToken.guard.middlewares';
 import {
   confirmCodeUserBodyValidation,
   createUserBodyValidation,
+  emailValidation,
 } from '../../users/validation/user.validation';
 
 export const authRouter = Router();
@@ -35,6 +37,13 @@ authRouter.post(
   confirmCodeUserBodyValidation,
   inputValidationResultMiddleware,
   confirmRegistration,
+);
+
+authRouter.post(
+  AUTH_ROUTES.REGISTRATION_EMAIL_RESENDING,
+  emailValidation,
+  inputValidationResultMiddleware,
+  resendingConfirmCode,
 );
 
 authRouter.get(

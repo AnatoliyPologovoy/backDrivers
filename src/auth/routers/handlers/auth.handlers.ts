@@ -66,6 +66,26 @@ export async function confirmRegistration(
   }
 }
 
+export async function resendingConfirmCode(
+  req: Request<{}, void, { email: string }, Record<string, any>>,
+  res: Response,
+) {
+  try {
+    const result = await authService.resendingConfirmCode(req.body.email);
+
+    if (!result.data) {
+      return res
+        .status(result.status)
+        .json(getErrorResponse(result.extensions));
+    }
+
+    return res.sendStatus(result.status);
+  } catch (e) {
+    console.log('Error resendingConfirmCode ' + e);
+    return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
+  }
+}
+
 export async function me(
   req: Request<{}, void, Login, Record<string, any>>,
   res: Response,

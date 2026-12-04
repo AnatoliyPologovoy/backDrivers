@@ -41,3 +41,14 @@ export const confirmCodeUserBodyValidation = checkSchema(
   },
   ['body'],
 );
+
+export const emailValidation = checkSchema(
+  {
+    email: {
+      trim: true,
+      exists: true,
+      isEmail: true,
+    },
+  },
+  ['body'],
+);

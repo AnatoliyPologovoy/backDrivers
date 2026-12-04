@@ -12,10 +12,11 @@ export const userService = {
 
     const user = await usersRepositories.getUserByLoginOrByEmail(login, email);
     if (user) {
+      const field = user.login === login ? 'login' : 'email';
       return new ResultObject(HTTP_STATUS.BAD_REQUEST, null, [
         {
           message: 'User with this email or login is exist',
-          field: 'email',
+          field,
         },
       ]);
     }

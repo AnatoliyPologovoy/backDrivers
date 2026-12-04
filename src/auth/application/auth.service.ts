@@ -4,11 +4,14 @@ import { hashing } from '../utils/hashing.utils';
 import { ResultObject } from '../../core/ResultObject/ResultObject';
 import { HTTP_STATUS } from '../../core/constants';
 import { jwtService } from '../utils/jwt.utils';
-import { User } from '../../users/types/user.type';
+import { User, UserRepo } from '../../users/types/user.type';
 import { userService } from '../../users/application/user.service';
 import { getErrorResponse } from '../../core/utils';
 import { sendConfirmationCodeToEmail } from '../utils/sendConfirmationCodeToEmail';
 import { isBefore } from 'date-fns';
+import { WithId } from 'mongodb';
+import { resendingConfirmCode } from '../routers/handlers/auth.handlers';
+import { randomUUID } from 'node:crypto';
 
 export const authService = {
   async login(reqBody: Login) {
@@ -61,9 +64,8 @@ export const authService = {
     return new ResultObject(HTTP_STATUS.NO_CONTENT, createdResult.data, []);
   },
 
-  async verifyConfirmationCode(code: string) {
-    const nowTime = Date.now();
-    const user = await usersRepositories.getUserByConfirmationCode(code);
+  async verifyConfirmationCodeByUser(user: WithId<UserRepo> | null) {
+    const nowTime = new Date();
     const isValidTime = user
       ? isBefore(nowTime, user.emailConfirmation.expirationDate)
       : false;
@@ -80,7 +82,8 @@ export const authService = {
   },
 
   async confirmRegistration(code: string) {
-    const verifyResult = await this.verifyConfirmationCode(code);
+    const user = await usersRepositories.getUserByConfirmationCode(code);
+    const verifyResult = await this.verifyConfirmationCodeByUser(user);
     if (!verifyResult.data) {
       return verifyResult;
     }
@@ -91,5 +94,29 @@ export const authService = {
     }
 
     return verifyResult;
+  },
+
+  async resendingConfirmCode(email: string) {
+    // POST -> "auth/registration-email-resending": should send email with new code if user exists but not confirmed yet; status 204;
+    const user = await usersRepositories.getUserByLoginOrEmail(email);
+    const isConfirmed = user && user.emailConfirmation.isConfirmed;
+    if (!user || isConfirmed) {
+      return new ResultObject(HTTP_STATUS.BAD_REQUEST, null, [
+        {
+          message: 'User not found or user will be confirmed',
+          field: 'email',
+        },
+      ]);
+    }
+
+    const newConfirmCode = randomUUID();
+    await usersRepositories.setNewConfirmCode(
+      user._id.toString(),
+      newConfirmCode,
+    );
+
+    await sendConfirmationCodeToEmail(email, newConfirmCode);
+
+    return new ResultObject(HTTP_STATUS.NO_CONTENT, user, []);
   },
 };
