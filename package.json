@@ -12,7 +12,9 @@
     "localMongo": "\"C:\\Users\\tolix\\mongoDB\\mongodb-win32-x86_64-windows-9.0.2\\bin\\mongod.exe\" --dbpath D:/projects/dbBackDrivers"
   },
   "dependencies": {
+    "@types/cookie-parser": "^1.4.10",
     "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "date-fns": "^4.4.0",
     "express": "^5.2.1",
     "express-validator": "^7.3.2",

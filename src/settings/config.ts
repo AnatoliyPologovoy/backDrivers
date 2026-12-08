@@ -15,7 +15,7 @@ export const SETTINGS = {
   MONGO_ATLAS_URI: env.MONGODB_URI, //локально работает без vpn
   DB_NAME: 'backDrivers',
   AC_KEY: env.AC_KEY || 'qwerty',
-  AC_TIME: (env.AC_TIME || '1d') as SignOptions['expiresIn'],
+  AC_TIME: (env.AC_TIME || '10s') as SignOptions['expiresIn'],
   GMAIL_USER: env.GMAIL_USER,
   GMAIL_PASSWORD: env.GMAIL_PASSWORD,
 };

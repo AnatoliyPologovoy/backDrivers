@@ -14,7 +14,7 @@ export async function login(
   res: Response,
 ) {
   try {
-    const result = await authService.login(req.body);
+    const result = await authService.login(req.body, res);
     if (result.data) {
       return res.status(result.status).send(result.data);
     }

@@ -8,13 +8,15 @@ import { User, UserRepo } from '../../users/types/user.type';
 import { userService } from '../../users/application/user.service';
 import { getErrorResponse } from '../../core/utils';
 import { sendConfirmationCodeToEmail } from '../utils/sendConfirmationCodeToEmail';
-import { isBefore } from 'date-fns';
+import { add, isBefore } from 'date-fns';
 import { WithId } from 'mongodb';
 import { resendingConfirmCode } from '../routers/handlers/auth.handlers';
 import { randomUUID } from 'node:crypto';
+import { tokenRepositories } from '../repositories/token.repositories';
+import { Response } from 'express';
 
 export const authService = {
-  async login(reqBody: Login) {
+  async login(reqBody: Login, res: Response) {
     const { loginOrEmail, password } = reqBody;
 
     const failResult = new ResultObject(HTTP_STATUS.UNAUTHORIZED, null, [
@@ -39,11 +41,39 @@ export const authService = {
     }
 
     const accessToken = await jwtService.createToken(user._id.toString());
+    const refreshTokenResult = await this.setRefreshToken();
+
+    res.cookie('refreshToken', refreshTokenResult.data.token, {
+      httpOnly: true,
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60 * 1000, //7 дней
+    });
 
     return new ResultObject(
       HTTP_STATUS.OK,
       {
         accessToken,
+      },
+      [],
+    );
+  },
+
+  async setRefreshToken() {
+    const token = randomUUID();
+    const tokenHash = await hashing.getHash(token);
+
+    const tokenData = {
+      token: tokenHash,
+      expirationDate: add(new Date(), {
+        seconds: 20,
+      }),
+    };
+    await tokenRepositories.create(tokenData);
+
+    return new ResultObject(
+      HTTP_STATUS.OK,
+      {
+        token,
       },
       [],
     );

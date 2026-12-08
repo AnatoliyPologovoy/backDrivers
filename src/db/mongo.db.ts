@@ -1,6 +1,6 @@
 import { Db, MongoClient } from 'mongodb';
 import { SETTINGS } from '../settings/config';
-import { initCollections } from './collections';
+import { initCollections, setupCollections } from './collections';
 
 import os from 'node:os';
 import dns from 'node:dns';
@@ -23,6 +23,8 @@ export async function runDB(url?: string): Promise<void> {
 
   // Инициализируем коллекции из подключённой базы.
   initCollections(db);
+
+  await setupCollections();
 
   try {
     await client.connect();
