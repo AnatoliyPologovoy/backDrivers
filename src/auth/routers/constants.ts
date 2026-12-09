@@ -6,4 +6,5 @@ export const AUTH_ROUTES = {
   REGISTRATION_CONFIRMATION: '/registration-confirmation',
   REGISTRATION_EMAIL_RESENDING: '/registration-email-resending',
   REFRESH_TOKEN: '/refresh-token',
+  LOGOUT: '/logout',
 };

@@ -6,14 +6,14 @@ import { HTTP_STATUS } from '../../core/constants';
 import { jwtService } from '../utils/jwt.utils';
 import { User, UserRepo } from '../../users/types/user.type';
 import { userService } from '../../users/application/user.service';
-import { getErrorResponse } from '../../core/utils';
 import { sendConfirmationCodeToEmail } from '../utils/sendConfirmationCodeToEmail';
-import { add, isBefore } from 'date-fns';
+import { isBefore } from 'date-fns';
 import { WithId } from 'mongodb';
-import { resendingConfirmCode } from '../routers/handlers/auth.handlers';
 import { randomUUID } from 'node:crypto';
+import { Response, Request } from 'express';
+import { tokenService } from './token.service';
+import { logout } from '../routers/handlers/auth.handlers';
 import { tokenRepositories } from '../repositories/token.repositories';
-import { Response } from 'express';
 
 export const authService = {
   async login(reqBody: Login, res: Response) {
@@ -40,43 +40,43 @@ export const authService = {
       return failResult;
     }
 
-    const accessToken = await jwtService.createToken(user._id.toString());
-    const refreshTokenResult = await this.setRefreshToken();
-
-    res.cookie('refreshToken', refreshTokenResult.data.token, {
-      httpOnly: true,
-      path: '/',
-      maxAge: 7 * 24 * 60 * 60 * 1000, //7 дней
-    });
-
-    return new ResultObject(
-      HTTP_STATUS.OK,
-      {
-        accessToken,
-      },
-      [],
-    );
+    const newTokens = await tokenService.createTokens(user._id.toString(), res);
+    return newTokens;
   },
 
-  async setRefreshToken() {
-    const token = randomUUID();
-    const tokenHash = await hashing.getHash(token);
-
-    const tokenData = {
-      token: tokenHash,
-      expirationDate: add(new Date(), {
-        seconds: 20,
-      }),
-    };
-    await tokenRepositories.create(tokenData);
-
-    return new ResultObject(
-      HTTP_STATUS.OK,
-      {
-        token,
-      },
-      [],
+  async refreshToken(
+    refreshTokenId: string,
+    refreshToken: string,
+    userId: string,
+    res: Response,
+  ) {
+    const checkingTokenResult = await tokenService.checkRefreshToken(
+      refreshTokenId,
+      refreshToken,
     );
+    if (!checkingTokenResult.data) {
+      return checkingTokenResult;
+    }
+
+    await tokenRepositories.delete(refreshTokenId);
+
+    const newTokens = await tokenService.createTokens(userId, res);
+    return newTokens;
+  },
+
+  async logout(refreshTokenId: string, refreshToken: string, res: Response) {
+    const checkingTokenResult = await tokenService.checkRefreshToken(
+      refreshTokenId,
+      refreshToken,
+    );
+    if (!checkingTokenResult.data) {
+      return checkingTokenResult;
+    }
+    const deleteTokenResult = await tokenService.deleteToken(
+      refreshTokenId,
+      res,
+    );
+    return deleteTokenResult;
   },
 
   async registration(reqBody: User) {

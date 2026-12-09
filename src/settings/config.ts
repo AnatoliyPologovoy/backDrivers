@@ -18,4 +18,6 @@ export const SETTINGS = {
   AC_TIME: (env.AC_TIME || '10s') as SignOptions['expiresIn'],
   GMAIL_USER: env.GMAIL_USER,
   GMAIL_PASSWORD: env.GMAIL_PASSWORD,
+  REFRESH_TOKEN_TIME: (env.REFRESH_TOKEN_TIME ||
+    '20s') as SignOptions['expiresIn'],
 };

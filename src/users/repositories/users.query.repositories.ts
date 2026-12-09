@@ -1,7 +1,10 @@
 import { userCollection } from '../../db/collections';
 import { UsersQuery } from '../types/user.type';
 import { ObjectId } from 'mongodb';
-import { mapToUserOutput } from '../mappers/mapToUserOutput';
+import {
+  mapToUserForMeOutput,
+  mapToUserOutput,
+} from '../mappers/mapToUserOutput';
 import { mapToUsersPaginationModel } from '../mappers/mapToUserPaginationModel';
 
 export const usersQueryRepositories = {
@@ -46,5 +49,10 @@ export const usersQueryRepositories = {
   async getUserById(id: string) {
     const user = await userCollection.findOne({ _id: new ObjectId(id) });
     return user !== null ? mapToUserOutput(user) : null;
+  },
+
+  async getUserForMe(id: string) {
+    const user = await userCollection.findOne({ _id: new ObjectId(id) });
+    return user !== null ? mapToUserForMeOutput(user) : null;
   },
 };

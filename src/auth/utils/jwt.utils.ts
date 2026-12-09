@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { SETTINGS } from '../../settings/config';
+import { RefreshTokenPayload } from '../types/types';
 
 export const jwtService = {
   async createToken(userId: string): Promise<string> {
@@ -20,6 +21,21 @@ export const jwtService = {
       return jwt.verify(token, SETTINGS.AC_KEY) as { userId: string };
     } catch (error) {
       console.error('Token verify some error');
+      return null;
+    }
+  },
+
+  async createRefreshToken(payload: RefreshTokenPayload): Promise<string> {
+    return jwt.sign(payload, SETTINGS.AC_KEY, {
+      expiresIn: SETTINGS.REFRESH_TOKEN_TIME,
+    });
+  },
+
+  async verifyRefreshToken(token: string): Promise<RefreshTokenPayload | null> {
+    try {
+      return jwt.verify(token, SETTINGS.AC_KEY) as RefreshTokenPayload;
+    } catch (error) {
+      console.error('Refresh token verify some error');
       return null;
     }
   },

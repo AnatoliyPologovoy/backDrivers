@@ -6,3 +6,5 @@ export type Login = {
 export type IdType = { id: string };
 
 export type Token = { token: string; expirationDate: Date };
+
+export type RefreshTokenPayload = { tokenId: string; userId: string };

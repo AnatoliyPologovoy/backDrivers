@@ -5,7 +5,9 @@ import { inputValidationResultMiddleware } from '../../core/middlewares/validati
 import {
   confirmRegistration,
   login,
+  logout,
   me,
+  refreshToken,
   registration,
   resendingConfirmCode,
 } from './handlers/auth.handlers';
@@ -15,6 +17,7 @@ import {
   createUserBodyValidation,
   emailValidation,
 } from '../../users/validation/user.validation';
+import { refreshTokenGuard } from '../middlewares/refreshToken.guard.middlewares';
 
 export const authRouter = Router();
 
@@ -51,4 +54,18 @@ authRouter.get(
   accessTokenGuard,
   inputValidationResultMiddleware,
   me,
+);
+
+authRouter.post(
+  AUTH_ROUTES.REFRESH_TOKEN,
+  refreshTokenGuard,
+  inputValidationResultMiddleware,
+  refreshToken,
+);
+
+authRouter.post(
+  AUTH_ROUTES.LOGOUT,
+  refreshTokenGuard,
+  inputValidationResultMiddleware,
+  logout,
 );

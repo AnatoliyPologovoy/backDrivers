@@ -5,9 +5,7 @@ import { HTTP_STATUS } from '../../../core/constants';
 import { getErrorResponse } from '../../../core/utils';
 import { usersQueryRepositories } from '../../../users/repositories/users.query.repositories';
 import { User } from '../../../users/types/user.type';
-import { userService } from '../../../users/application/user.service';
-import { nodemailerService } from '../../../core/application/nodemailerService';
-import { sendConfirmationCodeToEmail } from '../../utils/sendConfirmationCodeToEmail';
+import { tokenService } from '../../application/token.service';
 
 export async function login(
   req: Request<{}, void, Login, Record<string, any>>,
@@ -22,6 +20,53 @@ export async function login(
     return res.status(result.status).json(getErrorResponse(result.extensions));
   } catch (e) {
     console.log('Error login ' + e);
+    return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
+  }
+}
+
+export async function refreshToken(
+  req: Request<{}, void, void, Record<string, any>>,
+  res: Response,
+) {
+  try {
+    const refreshTokenId = req.token?.rTokenId ?? '';
+    const refreshToken = req.token?.value ?? '';
+    const userId = req.user?.id ?? '';
+
+    const result = await authService.refreshToken(
+      refreshTokenId,
+      refreshToken,
+      userId,
+      res,
+    );
+    if (result.data) {
+      return res.status(result.status).send(result.data);
+    }
+
+    return res.status(result.status).json(getErrorResponse(result.extensions));
+  } catch (e) {
+    console.log('Error refreshToken ' + e);
+    return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
+  }
+}
+
+export async function logout(
+  req: Request<{}, void, void, Record<string, any>>,
+  res: Response,
+) {
+  try {
+    const refreshTokenId = req.token?.rTokenId ?? '';
+    const refreshToken = req.token?.value ?? '';
+    const userId = req.user?.id ?? '';
+
+    const result = await authService.logout(refreshTokenId, refreshToken, res);
+    if (result.data) {
+      return res.status(result.status).send(result.data);
+    }
+
+    return res.status(result.status).json(getErrorResponse(result.extensions));
+  } catch (e) {
+    console.log('Error refreshToken ' + e);
     return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
   }
 }
@@ -95,7 +140,7 @@ export async function me(
     if (!userId) {
       return res.sendStatus(HTTP_STATUS.UNAUTHORIZED);
     }
-    const user = await usersQueryRepositories.getUserById(userId);
+    const user = await usersQueryRepositories.getUserForMe(userId);
     if (!user) {
       return res.sendStatus(HTTP_STATUS.BAD_REQUEST);
     }

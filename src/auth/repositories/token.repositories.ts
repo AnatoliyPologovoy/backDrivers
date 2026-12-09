@@ -8,25 +8,15 @@ export const tokenRepositories = {
     return insertResult.insertedId;
   },
 
-  async get(token: string) {
-    const insertResult = await tokensCollection.findOne({ token });
+  async get(id: string) {
+    const insertResult = await tokensCollection.findOne({
+      _id: new ObjectId(id),
+    });
     return insertResult;
   },
 
-  // async getBlog(id: string) {
-  //   return blogsCollection.findOne({ _id: new ObjectId(id) });
-  // },
-  //
-  // async updateBlog(id: string, blog: Omit<Blog, 'createdAt'>) {
-  //   const result = await blogsCollection.updateOne(
-  //     { _id: new ObjectId(id) },
-  //     { $set: blog },
-  //   );
-  //   return result.modifiedCount > 0;
-  // },
-
-  // async deleteBlog(id: string) {
-  //   const result = await blogsCollection.deleteOne({ _id: new ObjectId(id) });
-  //   return result.deletedCount > 0;
-  // },
+  async delete(id: string) {
+    const result = await tokensCollection.deleteOne({ _id: new ObjectId(id) });
+    return result.deletedCount > 0;
+  },
 };

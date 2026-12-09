@@ -26,6 +26,12 @@ export type UserOutput = {
   createdAt: Date;
 };
 
+export type UserMeOutput = {
+  userId: string;
+  login: string;
+  email: string;
+};
+
 export type UsersQuery = {
   searchLoginTerm?: string;
   searchEmailTerm?: string;
