@@ -12,7 +12,8 @@ export async function login(
   res: Response,
 ) {
   try {
-    const result = await authService.login(req.body, res);
+    const ip = req.clientIp ?? '';
+    const result = await authService.login(req.body, ip, res);
     if (result.data) {
       return res.status(result.status).send(result.data);
     }
@@ -29,16 +30,18 @@ export async function refreshToken(
   res: Response,
 ) {
   try {
-    const refreshTokenId = req.token?.rTokenId ?? '';
-    const refreshToken = req.token?.value ?? '';
+    const deviceId = req.token?.deviceId ?? '';
+    const iat = req.token?.iat ?? new Date();
     const userId = req.user?.id ?? '';
+    const ip = req.clientIp ?? '';
 
-    const result = await authService.refreshToken(
-      refreshTokenId,
-      refreshToken,
+    const result = await authService.refreshToken({
+      deviceId,
+      iat,
       userId,
       res,
-    );
+      ip,
+    });
     if (result.data) {
       return res.status(result.status).send(result.data);
     }
@@ -55,11 +58,10 @@ export async function logout(
   res: Response,
 ) {
   try {
-    const refreshTokenId = req.token?.rTokenId ?? '';
-    const refreshToken = req.token?.value ?? '';
-    const userId = req.user?.id ?? '';
+    const deviceId = req.token?.deviceId ?? '';
+    const iat = req.token?.iat ?? new Date();
 
-    const result = await authService.logout(refreshTokenId, refreshToken, res);
+    const result = await authService.logout(deviceId, iat, res);
     if (result.data) {
       return res.status(result.status).send(result.data);
     }

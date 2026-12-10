@@ -9,12 +9,12 @@ export const refreshTokenGuard = async (
   const refreshToken: string | null = req?.cookies?.refreshToken ?? null;
 
   if (!refreshToken) return res.sendStatus(401);
-
   const payload = await jwtService.verifyRefreshToken(refreshToken);
   if (payload) {
-    const { userId, tokenId } = payload;
+    // const ip = req.clientIp;
+    const { userId, iat, deviceId } = payload;
 
-    req.token = { rTokenId: tokenId, value: refreshToken };
+    req.token = { iat, deviceId };
     req.user = { id: userId };
     next();
 

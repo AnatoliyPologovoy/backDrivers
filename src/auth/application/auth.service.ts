@@ -16,7 +16,7 @@ import { logout } from '../routers/handlers/auth.handlers';
 import { tokenRepositories } from '../repositories/token.repositories';
 
 export const authService = {
-  async login(reqBody: Login, res: Response) {
+  async login(reqBody: Login, ip: string, res: Response) {
     const { loginOrEmail, password } = reqBody;
 
     const failResult = new ResultObject(HTTP_STATUS.UNAUTHORIZED, null, [
@@ -40,42 +40,53 @@ export const authService = {
       return failResult;
     }
 
-    const newTokens = await tokenService.createTokens(user._id.toString(), res);
-    return newTokens;
-  },
-
-  async refreshToken(
-    refreshTokenId: string,
-    refreshToken: string,
-    userId: string,
-    res: Response,
-  ) {
-    const checkingTokenResult = await tokenService.checkRefreshToken(
-      refreshTokenId,
-      refreshToken,
-    );
-    if (!checkingTokenResult.data) {
-      return checkingTokenResult;
-    }
-
-    await tokenRepositories.delete(refreshTokenId);
-
-    const newTokens = await tokenService.createTokens(userId, res);
-    return newTokens;
-  },
-
-  async logout(refreshTokenId: string, refreshToken: string, res: Response) {
-    const checkingTokenResult = await tokenService.checkRefreshToken(
-      refreshTokenId,
-      refreshToken,
-    );
-    if (!checkingTokenResult.data) {
-      return checkingTokenResult;
-    }
-    const deleteTokenResult = await tokenService.deleteToken(
-      refreshTokenId,
+    const newTokens = await tokenService.createTokens(
+      user._id.toString(),
+      ip,
       res,
     );
+    return newTokens;
+  },
+
+  async refreshToken({
+    deviceId,
+    iat,
+    userId,
+    res,
+    ip,
+  }: {
+    deviceId: string;
+    iat: Date;
+    userId: string;
+    res: Response;
+    ip: string;
+  }) {
+    const checkingTokenResult = await tokenService.checkRefreshToken(
+      deviceId,
+      iat,
+    );
+    if (!checkingTokenResult.data) {
+      return checkingTokenResult;
+    }
+
+    const updateTokensResult = await tokenService.updateRefreshToken(
+      deviceId,
+      iat,
+      userId,
+      res,
+    );
+    return updateTokensResult;
+  },
+
+  async logout(deviceId: string, iat: Date, res: Response) {
+    const checkingTokenResult = await tokenService.checkRefreshToken(
+      deviceId,
+      iat,
+    );
+    if (!checkingTokenResult.data) {
+      return checkingTokenResult;
+    }
+    const deleteTokenResult = await tokenService.deleteToken(deviceId, res);
     return deleteTokenResult;
   },
 

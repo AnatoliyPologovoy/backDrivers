@@ -33,7 +33,10 @@ export const jwtService = {
 
   async verifyRefreshToken(token: string): Promise<RefreshTokenPayload | null> {
     try {
-      return jwt.verify(token, SETTINGS.AC_KEY) as RefreshTokenPayload;
+      return jwt.verify(
+        token,
+        SETTINGS.AC_KEY,
+      ) as unknown as RefreshTokenPayload;
     } catch (error) {
       console.error('Refresh token verify some error');
       return null;

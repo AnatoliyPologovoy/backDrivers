@@ -1,22 +1,27 @@
 import { tokensCollection } from '../../db/collections';
-import { ObjectId, WithId } from 'mongodb';
-import { Token } from '../types/types';
+import { TokenDB } from '../types/types';
 
 export const tokenRepositories = {
-  async create(token: Token) {
+  async create(token: TokenDB) {
     const insertResult = await tokensCollection.insertOne(token);
     return insertResult.insertedId;
   },
 
-  async get(id: string) {
-    const insertResult = await tokensCollection.findOne({
-      _id: new ObjectId(id),
-    });
+  async get(filter: Record<string, any>) {
+    const insertResult = await tokensCollection.findOne(filter);
     return insertResult;
   },
 
-  async delete(id: string) {
-    const result = await tokensCollection.deleteOne({ _id: new ObjectId(id) });
+  async updateIat(deviceId: string, iat: Date, newIat: Date) {
+    const updateResult = await tokensCollection.updateOne(
+      { deviceId, iat },
+      { iat: newIat },
+    );
+    return updateResult.modifiedCount > 0;
+  },
+
+  async deleteByDeviceId(deviceId: string) {
+    const result = await tokensCollection.deleteOne({ deviceId });
     return result.deletedCount > 0;
   },
 };

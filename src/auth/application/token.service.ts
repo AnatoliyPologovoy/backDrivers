@@ -10,17 +10,23 @@ import { add } from 'date-fns';
 import { Response } from 'express';
 
 export const tokenService = {
-  async setRefreshToken(userId: string) {
-    const tokenId = new ObjectId().toString();
-    const token = await jwtService.createRefreshToken({ tokenId, userId });
-    const tokenHash = await hashing.getHash(token);
+  async setRefreshToken(userId: string, ip: string) {
+    const deviceId = randomUUID();
+    const iat = new Date();
+    const token = await jwtService.createRefreshToken({
+      userId,
+      deviceId,
+      iat,
+    });
 
     const tokenData = {
-      _id: new ObjectId(tokenId),
-      token: tokenHash,
       expirationDate: add(new Date(), {
         seconds: 20,
       }),
+      deviceId,
+      userId,
+      iat,
+      ip,
     };
     await tokenRepositories.create(tokenData);
 
@@ -33,16 +39,14 @@ export const tokenService = {
     );
   },
 
-  async checkRefreshToken(tokenId: string, token: string) {
+  async checkRefreshToken(deviceId: string, iat: Date) {
     const failResult = new ResultObject(HTTP_STATUS.UNAUTHORIZED, null, []);
-    const tokenDB = await tokenRepositories.get(tokenId);
+
+    const tokenDB = await tokenRepositories.get({
+      deviceId,
+      iat: new Date(iat),
+    });
     if (!tokenDB) {
-      return failResult;
-    }
-    const isValidPass = await hashing.check(token, tokenDB.token);
-    const nowTime = new Date();
-    const isValidTime = isBefore(nowTime, tokenDB.expirationDate);
-    if (!isValidPass || !isValidTime) {
       return failResult;
     }
 
@@ -55,16 +59,24 @@ export const tokenService = {
     );
   },
 
-  async createTokens(userId: string, res: Response) {
+  async updateRefreshToken(
+    deviceId: string,
+    iat: Date,
+    userId: string,
+    res: Response,
+  ) {
     const accessToken = await jwtService.createToken(userId);
-    const refreshTokenResult = await this.setRefreshToken(userId);
+    const newIat = new Date();
 
-    res.cookie('refreshToken', refreshTokenResult.data.token, {
-      httpOnly: true,
-      path: '/',
-      maxAge: 7 * 24 * 60 * 60 * 1000, //7 дней
-      secure: true,
+    await tokenRepositories.updateIat(deviceId, iat, newIat);
+
+    const token = await jwtService.createRefreshToken({
+      userId,
+      deviceId,
+      iat: newIat,
     });
+
+    this.setCookieToken(res, token);
 
     return new ResultObject(
       HTTP_STATUS.OK,
@@ -75,8 +87,32 @@ export const tokenService = {
     );
   },
 
-  async deleteToken(tokenId: string, res: Response) {
-    await tokenRepositories.delete(tokenId);
+  async createTokens(userId: string, ip: string, res: Response) {
+    const accessToken = await jwtService.createToken(userId);
+    const refreshTokenResult = await this.setRefreshToken(userId, ip);
+
+    this.setCookieToken(res, refreshTokenResult.data.token);
+
+    return new ResultObject(
+      HTTP_STATUS.OK,
+      {
+        accessToken,
+      },
+      [],
+    );
+  },
+
+  setCookieToken(res: Response, token: string) {
+    res.cookie('refreshToken', token, {
+      httpOnly: true,
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60 * 1000, //7 дней
+      secure: true,
+    });
+  },
+
+  async deleteToken(deviceId: string, res: Response) {
+    await tokenRepositories.deleteByDeviceId(deviceId);
     res.clearCookie('refreshToken');
 
     return new ResultObject(HTTP_STATUS.NO_CONTENT, true, []);

@@ -2,7 +2,10 @@ declare global {
   namespace Express {
     export interface Request {
       user?: { id: string };
-      token?: { rTokenId: string; value: string };
+      token?: {
+        iat: Date;
+        deviceId: string;
+      };
       /**
        * This request's secret.
        * Optionally set by cookie-parser if secret(s) are provided.  Can be used by other middleware.
