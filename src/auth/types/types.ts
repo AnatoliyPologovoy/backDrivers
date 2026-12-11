@@ -20,3 +20,10 @@ export type RefreshTokenPayload = {
   deviceId: string;
   iat: Date;
 };
+
+export type DeviceOutput = {
+  ip: string;
+  title: string;
+  lastActiveDate: string;
+  deviceId: string;
+};

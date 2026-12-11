@@ -12,6 +12,11 @@ export const tokenRepositories = {
     return insertResult;
   },
 
+  async getAll(filter: Record<string, any>) {
+    const result = await tokensCollection.find(filter).toArray();
+    return result;
+  },
+
   async updateIat(deviceId: string, iat: Date, newIat: Date) {
     const updateResult = await tokensCollection.updateOne(
       { deviceId, iat },
@@ -22,6 +27,11 @@ export const tokenRepositories = {
 
   async deleteByDeviceId(deviceId: string) {
     const result = await tokensCollection.deleteOne({ deviceId });
+    return result.deletedCount > 0;
+  },
+
+  async deleteAllByUser(userId: string) {
+    const result = await tokensCollection.deleteMany({ userId });
     return result.deletedCount > 0;
   },
 };

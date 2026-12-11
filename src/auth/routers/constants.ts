@@ -8,3 +8,8 @@ export const AUTH_ROUTES = {
   REFRESH_TOKEN: '/refresh-token',
   LOGOUT: '/logout',
 };
+
+export const SECURITY_DEVICES = {
+  ROOT: '',
+  ID: '/:id',
+};
