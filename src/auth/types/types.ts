@@ -12,6 +12,8 @@ export type TokenDB = {
   deviceId: string;
   iat: Date; //issued at - дата выдачи
   ip: string;
+  title: string; // user-agent устройства
+  lastActiveDate: Date;
 };
 
 export type RefreshTokenPayload = {

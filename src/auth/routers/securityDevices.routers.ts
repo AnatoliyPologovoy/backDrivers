@@ -5,7 +5,7 @@ import { refreshTokenGuard } from '../middlewares/refreshToken.guard.middlewares
 import { idValidation } from '../validation/devices.validation';
 import { deleteAll, deleteById, getAll } from './handlers/devices.handlers';
 
-export const securityDevices = Router();
+export const securityDevices = Router({});
 
 securityDevices.get(
   SECURITY_DEVICES.ROOT,

@@ -2,6 +2,7 @@ import express, { Express } from 'express';
 import cookieParser from 'cookie-parser';
 import { getClientIp } from 'get-client-ip';
 import { HTTP_STATUS } from './core/constants';
+import { apiLogMiddleware } from './core/middlewares/api-log.middleware';
 import { videosRouter } from './videos/routers/videos.routers';
 import { testingRouter } from './videos/testing/routers/testing.routers';
 import { blogsRouters } from './blogs/routers/blogs.routers';
@@ -15,6 +16,7 @@ export const setupApp = (app: Express) => {
   app.use(express.json()); // middleware для парсинга JSON в теле запроса
   app.use(cookieParser());
   app.use(getClientIp);
+  app.use(apiLogMiddleware);
   // основной роут
   app.get('/', (req, res) => {
     res.status(HTTP_STATUS.OK).send('Hello world!');
@@ -27,7 +29,7 @@ export const setupApp = (app: Express) => {
   app.use('/users', userRouter);
   app.use('/auth', authRouter);
   app.use('/comments', commentsRouter);
-  app.use('/devices', securityDevices);
+  app.use('/security/devices', securityDevices);
 
   return app;
 };

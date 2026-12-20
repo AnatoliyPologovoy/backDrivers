@@ -26,6 +26,7 @@ export const createUserByAdmins = async (
   res: Response,
 ) => {
   try {
+    console.log('createUserByAdmins', req.body);
     const createdResult = await userService.create(req.body, false);
     const userId = createdResult.data?.createdId;
     if (!userId) {

@@ -4,8 +4,8 @@ import { WithId } from 'mongodb';
 export const mapToDevices = (devicesDB: WithId<TokenDB>[]): DeviceOutput[] => {
   return devicesDB.map((item) => ({
     ip: item.ip,
-    title: 'not title ' + item.deviceId,
+    title: item.title,
     deviceId: item.deviceId,
-    lastActiveDate: item.expirationDate.toISOString(),
+    lastActiveDate: (item.lastActiveDate ?? item.iat).toISOString(),
   }));
 };

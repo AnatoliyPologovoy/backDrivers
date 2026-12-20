@@ -16,7 +16,7 @@ import { logout } from '../routers/handlers/auth.handlers';
 import { tokenRepositories } from '../repositories/token.repositories';
 
 export const authService = {
-  async login(reqBody: Login, ip: string, res: Response) {
+  async login(reqBody: Login, ip: string, title: string, res: Response) {
     const { loginOrEmail, password } = reqBody;
 
     const failResult = new ResultObject(HTTP_STATUS.UNAUTHORIZED, null, [
@@ -32,17 +32,20 @@ export const authService = {
 
     const user = await usersRepositories.getUserByLoginOrEmail(loginOrEmail);
     if (!user) {
+      console.log('[login] 401: user not found', loginOrEmail);
       return failResult;
     }
 
     const isValidPass = await hashing.check(password, user.password);
     if (!isValidPass) {
+      console.log('[login] 401: wrong password', loginOrEmail);
       return failResult;
     }
 
     const newTokens = await tokenService.createTokens(
       user._id.toString(),
       ip,
+      title,
       res,
     );
     return newTokens;
@@ -155,7 +158,7 @@ export const authService = {
       user._id.toString(),
       newConfirmCode,
     );
-
+    console.log('setNewConfirmCode---   ', newConfirmCode);
     await sendConfirmationCodeToEmail(email, newConfirmCode);
 
     return new ResultObject(HTTP_STATUS.NO_CONTENT, user, []);

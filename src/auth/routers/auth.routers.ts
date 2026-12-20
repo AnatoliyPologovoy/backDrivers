@@ -18,11 +18,13 @@ import {
   emailValidation,
 } from '../../users/validation/user.validation';
 import { refreshTokenGuard } from '../middlewares/refreshToken.guard.middlewares';
+import { rateLimitMiddleware } from '../../core/middlewares/validation/rateLimit.validation';
 
 export const authRouter = Router();
 
 authRouter.post(
   AUTH_ROUTES.LOGIN,
+  rateLimitMiddleware(10, 5),
   loginValidation,
   inputValidationResultMiddleware,
   login,
@@ -30,6 +32,7 @@ authRouter.post(
 
 authRouter.post(
   AUTH_ROUTES.REGISTRATION,
+  rateLimitMiddleware(10, 5),
   createUserBodyValidation,
   inputValidationResultMiddleware,
   registration,
@@ -37,6 +40,7 @@ authRouter.post(
 
 authRouter.post(
   AUTH_ROUTES.REGISTRATION_CONFIRMATION,
+  rateLimitMiddleware(10, 5),
   confirmCodeUserBodyValidation,
   inputValidationResultMiddleware,
   confirmRegistration,
@@ -44,6 +48,7 @@ authRouter.post(
 
 authRouter.post(
   AUTH_ROUTES.REGISTRATION_EMAIL_RESENDING,
+  rateLimitMiddleware(10, 5),
   emailValidation,
   inputValidationResultMiddleware,
   resendingConfirmCode,

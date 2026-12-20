@@ -26,17 +26,36 @@ export const jwtService = {
   },
 
   async createRefreshToken(payload: RefreshTokenPayload): Promise<string> {
-    return jwt.sign(payload, SETTINGS.AC_KEY, {
-      expiresIn: SETTINGS.REFRESH_TOKEN_TIME,
-    });
+    // iat в JWT хранится в секундах, а iatMs сохраняет миллисекунды:
+    // по нему токен сверяется с записью в БД, поэтому ротация работает
+    // даже если два токена выданы в одну секунду.
+    return jwt.sign(
+      {
+        userId: payload.userId,
+        deviceId: payload.deviceId,
+        iat: Math.floor(payload.iat.getTime() / 1000),
+        iatMs: payload.iat.getTime(),
+      },
+      SETTINGS.AC_KEY,
+      {
+        expiresIn: SETTINGS.REFRESH_TOKEN_TIME,
+      },
+    );
   },
 
   async verifyRefreshToken(token: string): Promise<RefreshTokenPayload | null> {
     try {
-      return jwt.verify(
-        token,
-        SETTINGS.AC_KEY,
-      ) as unknown as RefreshTokenPayload;
+      const payload = jwt.verify(token, SETTINGS.AC_KEY) as unknown as {
+        userId: string;
+        deviceId: string;
+        iat: number;
+        iatMs?: number;
+      };
+      return {
+        userId: payload.userId,
+        deviceId: payload.deviceId,
+        iat: new Date(payload.iatMs ?? payload.iat * 1000),
+      };
     } catch (error) {
       console.error('Refresh token verify some error');
       return null;

@@ -13,7 +13,9 @@ export async function login(
 ) {
   try {
     const ip = req.clientIp ?? '';
-    const result = await authService.login(req.body, ip, res);
+    const title = (req.headers['user-agent'] as string) ?? '';
+    console.log('login---   ', req.body);
+    const result = await authService.login(req.body, ip, title, res);
     if (result.data) {
       return res.status(result.status).send(result.data);
     }
@@ -63,7 +65,7 @@ export async function logout(
 
     const result = await authService.logout(deviceId, iat, res);
     if (result.data) {
-      return res.status(result.status).send(result.data);
+      return res.sendStatus(result.status);
     }
 
     return res.status(result.status).json(getErrorResponse(result.extensions));
@@ -78,6 +80,7 @@ export async function registration(
   res: Response,
 ) {
   try {
+    console.log('registration---   ', req.body);
     const regResult = await authService.registration(req.body);
 
     if (!regResult.data) {
@@ -98,6 +101,7 @@ export async function confirmRegistration(
   res: Response,
 ) {
   try {
+    console.log('confirmRegistration---   ', req.body.code);
     const result = await authService.confirmRegistration(req.body.code);
 
     if (!result.data) {

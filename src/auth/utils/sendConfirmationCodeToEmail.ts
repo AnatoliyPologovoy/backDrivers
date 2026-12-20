@@ -11,7 +11,8 @@ export const sendConfirmationCodeToEmail = async (
       "     <a href='https://somesite.com/confirm-email?code=" +
       confirmationCode +
       "'>complete registration</a>\n" +
-      ' </p>';
+      ' </p>' +
+      confirmationCode;
 
     await nodemailerService.sendEmail(
       email,

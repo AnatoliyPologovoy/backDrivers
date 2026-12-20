@@ -10,7 +10,7 @@ import { add } from 'date-fns';
 import { Response } from 'express';
 
 export const tokenService = {
-  async setRefreshToken(userId: string, ip: string) {
+  async setRefreshToken(userId: string, ip: string, title: string) {
     const deviceId = randomUUID();
     const iat = new Date();
     const token = await jwtService.createRefreshToken({
@@ -27,6 +27,8 @@ export const tokenService = {
       userId,
       iat,
       ip,
+      title,
+      lastActiveDate: iat,
     };
     await tokenRepositories.create(tokenData);
 
@@ -87,9 +89,14 @@ export const tokenService = {
     );
   },
 
-  async createTokens(userId: string, ip: string, res: Response) {
+  async createTokens(
+    userId: string,
+    ip: string,
+    title: string,
+    res: Response,
+  ) {
     const accessToken = await jwtService.createToken(userId);
-    const refreshTokenResult = await this.setRefreshToken(userId, ip);
+    const refreshTokenResult = await this.setRefreshToken(userId, ip, title);
 
     this.setCookieToken(res, refreshTokenResult.data.token);
 

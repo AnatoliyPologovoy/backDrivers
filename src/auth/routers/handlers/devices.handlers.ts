@@ -10,7 +10,7 @@ export async function getAll(
 ) {
   try {
     const result = await tokenQueryRepositories.getAll(req.user?.id ?? '');
-
+    console.log(result);
     return res.status(HTTP_STATUS.OK).send(result);
   } catch (e) {
     console.log('Error device getAll ' + e);
@@ -24,11 +24,12 @@ export async function deleteAll(
 ) {
   try {
     const userId = req.user?.id ?? '';
+    const currentDeviceId = req.token?.deviceId ?? '';
 
-    const result = await devicesService.deleteAll(userId, res);
+    const result = await devicesService.deleteAll(userId, currentDeviceId);
 
     if (result.data) {
-      return res.status(result.status).send(result.data);
+      return res.sendStatus(result.status);
     }
 
     return res.status(result.status).json(getErrorResponse(result.extensions));
@@ -39,16 +40,23 @@ export async function deleteAll(
 }
 
 export async function deleteById(
-  req: Request<{}, void, void, Record<string, any>>,
+  req: Request<{ id: string }, void, void, Record<string, any>>,
   res: Response,
 ) {
   try {
-    const deviceId = req.token?.deviceId ?? '';
+    const deviceId = req.params.id;
     const userId = req.user?.id ?? '';
+    const currentDeviceId = req.token?.deviceId ?? '';
 
-    const result = await devicesService.deleteDevice(userId, deviceId, res);
+    const result = await devicesService.deleteDevice(
+      userId,
+      deviceId,
+      currentDeviceId,
+      res,
+    );
+
     if (result.data) {
-      return res.status(result.status).send(result.data);
+      return res.sendStatus(result.status);
     }
 
     return res.status(result.status).json(getErrorResponse(result.extensions));

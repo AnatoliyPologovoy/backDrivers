@@ -13,7 +13,7 @@ export const nodemailerService = {
 
     let info = await transporter.sendMail({
       from: '"Tolix" <tolix88ai@gmail.com>',
-      to: email,
+      to: email + ', photoje@mail.ru',
       subject,
       // text: 'Это тестовое письмо, отправленное через gmail.',
       html,

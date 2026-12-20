@@ -20,9 +20,13 @@ export const tokenRepositories = {
   async updateIat(deviceId: string, iat: Date, newIat: Date) {
     const updateResult = await tokensCollection.updateOne(
       { deviceId, iat },
-      { iat: newIat },
+      { $set: { iat: newIat, lastActiveDate: newIat } },
     );
     return updateResult.modifiedCount > 0;
+  },
+
+  async getById(deviceId: string) {
+    return tokensCollection.findOne({ deviceId });
   },
 
   async deleteByDeviceId(deviceId: string) {
@@ -32,6 +36,14 @@ export const tokenRepositories = {
 
   async deleteAllByUser(userId: string) {
     const result = await tokensCollection.deleteMany({ userId });
+    return result.deletedCount > 0;
+  },
+
+  async deleteAllByUserExceptDevice(userId: string, deviceId: string) {
+    const result = await tokensCollection.deleteMany({
+      userId,
+      deviceId: { $ne: deviceId },
+    });
     return result.deletedCount > 0;
   },
 };
