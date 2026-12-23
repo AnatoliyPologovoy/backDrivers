@@ -9,6 +9,7 @@ export const apiLogMiddleware = async (
 ) => {
   try {
     // await обязателен: rate limiting должен видеть запись до обработки следующего запроса.
+    console.log(`${req.method} ${req.originalUrl}`);
     await apiLogsRepositories.add({
       ip: req.clientIp ?? req.ip ?? '',
       url: req.originalUrl,

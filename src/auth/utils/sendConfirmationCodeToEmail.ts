@@ -23,3 +23,22 @@ export const sendConfirmationCodeToEmail = async (
     console.error('Send email error', e); //залогировать ошибку при отправке сообщения
   }
 };
+
+export const sendRecoveryCodeToEmail = async (
+  email: string,
+  recoveryCode: string,
+) => {
+  try {
+    const emailContent =
+      '<h1>Password recovery</h1>\n' +
+      ' <p>To finish password recovery please follow the link below::\n' +
+      "     <a href='https://somesite.com/password-recovery?recoveryCode=" +
+      recoveryCode +
+      "'>recovery password</a>\n" +
+      ' </p>';
+
+    await nodemailerService.sendEmail(email, 'recovery password', emailContent);
+  } catch (e: unknown) {
+    console.error('sendRecoveryCodeToEmail error', e); //залогировать ошибку при отправке сообщения
+  }
+};

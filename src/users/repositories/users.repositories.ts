@@ -27,6 +27,45 @@ export const usersRepositories = {
     return user;
   },
 
+  async setRecoveryCodeByEmail(
+    email: string,
+    recoveryCode: string,
+    isActiveMode = true,
+  ) {
+    const result = await userCollection.updateOne(
+      { email },
+      {
+        $set: {
+          recoveryData: { recoveryCode, isActiveMode },
+        },
+      },
+    );
+
+    return result.modifiedCount > 0;
+  },
+
+  async getUserByRecoveryCode(recoveryCode: string) {
+    const user = await userCollection.findOne({
+      'recoveryData.recoveryCode': recoveryCode,
+    });
+
+    return user;
+  },
+
+  async setNewPasswordByRecoveryCode(
+    recoveryCode: string,
+    password: string,
+    isActiveMode = false,
+  ) {
+    const result = await userCollection.updateOne(
+      { 'recoveryData.recoveryCode': recoveryCode },
+      {
+        $set: { password: password, 'recoveryData.isActiveMode': isActiveMode },
+      },
+    );
+    return result.modifiedCount > 0;
+  },
+
   async confirmUser(id: string) {
     const result = await userCollection.updateOne(
       { _id: new ObjectId(id) },

@@ -17,6 +17,7 @@ export type UserRepo = User & {
     expirationDate: Date;
     isConfirmed: boolean;
   };
+  recoveryData: { recoveryCode: string; isActiveMode: boolean };
 };
 
 export type UserOutput = {

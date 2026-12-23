@@ -7,15 +7,18 @@ import {
   login,
   logout,
   me,
+  passwordRecovery,
   refreshToken,
   registration,
   resendingConfirmCode,
+  setNewPassword,
 } from './handlers/auth.handlers';
 import { accessTokenGuard } from '../middlewares/accessToken.guard.middlewares';
 import {
   confirmCodeUserBodyValidation,
   createUserBodyValidation,
   emailValidation,
+  newPasswordValidation,
 } from '../../users/validation/user.validation';
 import { refreshTokenGuard } from '../middlewares/refreshToken.guard.middlewares';
 import { rateLimitMiddleware } from '../../core/middlewares/validation/rateLimit.validation';
@@ -52,6 +55,22 @@ authRouter.post(
   emailValidation,
   inputValidationResultMiddleware,
   resendingConfirmCode,
+);
+
+authRouter.post(
+  AUTH_ROUTES.PASSWORD_RECOVERY,
+  rateLimitMiddleware(10, 5),
+  emailValidation,
+  inputValidationResultMiddleware,
+  passwordRecovery,
+);
+
+authRouter.post(
+  AUTH_ROUTES.NEW_PASSWORD,
+  rateLimitMiddleware(10, 5),
+  newPasswordValidation,
+  inputValidationResultMiddleware,
+  setNewPassword,
 );
 
 authRouter.get(

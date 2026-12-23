@@ -6,14 +6,16 @@ import { HTTP_STATUS } from '../../core/constants';
 import { jwtService } from '../utils/jwt.utils';
 import { User, UserRepo } from '../../users/types/user.type';
 import { userService } from '../../users/application/user.service';
-import { sendConfirmationCodeToEmail } from '../utils/sendConfirmationCodeToEmail';
+import {
+  sendConfirmationCodeToEmail,
+  sendRecoveryCodeToEmail,
+} from '../utils/sendConfirmationCodeToEmail';
 import { isBefore } from 'date-fns';
 import { WithId } from 'mongodb';
 import { randomUUID } from 'node:crypto';
 import { Response, Request } from 'express';
 import { tokenService } from './token.service';
-import { logout } from '../routers/handlers/auth.handlers';
-import { tokenRepositories } from '../repositories/token.repositories';
+import { passwordRecovery } from '../routers/handlers/auth.handlers';
 
 export const authService = {
   async login(reqBody: Login, ip: string, title: string, res: Response) {
@@ -141,7 +143,6 @@ export const authService = {
   },
 
   async resendingConfirmCode(email: string) {
-    // POST -> "auth/registration-email-resending": should send email with new code if user exists but not confirmed yet; status 204;
     const user = await usersRepositories.getUserByLoginOrEmail(email);
     const isConfirmed = user && user.emailConfirmation.isConfirmed;
     if (!user || isConfirmed) {
@@ -158,9 +159,47 @@ export const authService = {
       user._id.toString(),
       newConfirmCode,
     );
-    console.log('setNewConfirmCode---   ', newConfirmCode);
     await sendConfirmationCodeToEmail(email, newConfirmCode);
 
     return new ResultObject(HTTP_STATUS.NO_CONTENT, user, []);
+  },
+
+  async passwordRecovery(email: string) {
+    const recoveryCode = randomUUID();
+    const isOk = await usersRepositories.setRecoveryCodeByEmail(
+      email,
+      recoveryCode,
+    );
+
+    if (isOk) {
+      await sendRecoveryCodeToEmail(email, recoveryCode);
+    }
+
+    return new ResultObject(HTTP_STATUS.NO_CONTENT, true, []);
+  },
+
+  async setNewPassword(recoveryCode: string, newPassword: string) {
+    const hashingPassword = await hashing.getHash(newPassword);
+    const user = await usersRepositories.getUserByRecoveryCode(recoveryCode);
+
+    if (user?.password === hashingPassword) {
+      return new ResultObject(HTTP_STATUS.UNAUTHORIZED, null, []);
+    }
+
+    if (user?.recoveryData.isActiveMode) {
+      await usersRepositories.setNewPasswordByRecoveryCode(
+        recoveryCode,
+        hashingPassword,
+      );
+
+      return new ResultObject(HTTP_STATUS.NO_CONTENT, true, []);
+    }
+
+    return new ResultObject(HTTP_STATUS.BAD_REQUEST, null, [
+      {
+        message: 'recoveryCode is invalid',
+        field: 'recoveryCode',
+      },
+    ]);
   },
 };

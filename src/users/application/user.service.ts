@@ -28,13 +28,16 @@ export const userService = {
       password: hashedPass,
       createdAt: new Date(),
       emailConfirmation: {
-        // доп поля необходимые для подтверждения
         confirmationCode: randomUUID(),
         expirationDate: add(new Date(), {
           hours: 1,
           minutes: 30,
         }),
         isConfirmed: !isNeedConfirmed,
+      },
+      recoveryData: {
+        recoveryCode: '',
+        isActiveMode: false,
       },
     };
     return new ResultObject(HTTP_STATUS.CREATED, newUser, []);

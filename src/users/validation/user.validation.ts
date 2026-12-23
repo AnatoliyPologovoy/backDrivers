@@ -52,3 +52,18 @@ export const emailValidation = checkSchema(
   },
   ['body'],
 );
+
+export const newPasswordValidation = checkSchema(
+  {
+    newPassword: {
+      trim: true,
+      exists: true,
+      isLength: { options: { min: 6, max: 20 } },
+    },
+    recoveryCode: {
+      trim: true,
+      exists: true,
+    },
+  },
+  ['body'],
+);

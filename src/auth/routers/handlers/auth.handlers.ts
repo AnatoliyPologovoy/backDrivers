@@ -136,6 +136,52 @@ export async function resendingConfirmCode(
   }
 }
 
+export async function passwordRecovery(
+  req: Request<{}, void, { email: string }, Record<string, any>>,
+  res: Response,
+) {
+  try {
+    const result = await authService.passwordRecovery(req.body.email);
+
+    if (!result.data) {
+      return res
+        .status(result.status)
+        .json(getErrorResponse(result.extensions));
+    }
+
+    return res.sendStatus(result.status);
+  } catch (e) {
+    console.log('Error passwordRecovery ' + e);
+    return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
+  }
+}
+
+export async function setNewPassword(
+  req: Request<
+    {},
+    void,
+    { newPassword: string; recoveryCode: string },
+    Record<string, any>
+  >,
+  res: Response,
+) {
+  try {
+    const { recoveryCode, newPassword } = req.body;
+    const result = await authService.setNewPassword(recoveryCode, newPassword);
+
+    if (!result.data) {
+      return res
+        .status(result.status)
+        .json(getErrorResponse(result.extensions));
+    }
+
+    return res.sendStatus(result.status);
+  } catch (e) {
+    console.log('Error passwordRecovery ' + e);
+    return res.sendStatus(HTTP_STATUS.INTERNAL_SERVER_ERROR);
+  }
+}
+
 export async function me(
   req: Request<{}, void, Login, Record<string, any>>,
   res: Response,
